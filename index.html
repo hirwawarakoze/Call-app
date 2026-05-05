@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CallApp</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- Basic Styling -->
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+    }
+
+    header {
+      padding: 15px;
+      text-align: center;
+      background: #020617;
+      font-weight: bold;
+    }
+
+    .app {
+      display: flex;
+      height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      width: 300px;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1f2937;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .contacts {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .contact {
+      padding: 12px;
+      border-bottom: 1px solid #1f2937;
+      cursor: pointer;
+    }
+
+    .contact:hover {
+      background: #1f2937;
+    }
+
+    .chat-header {
+      padding: 10px;
+      background: #020617;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #111827;
+    }
+
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: #020617;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #1f2937;
+      color: white;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    video {
+      width: 48%;
+      background: black;
+    }
+
+    .video-container {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>CallApp</header>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <h2 style="text-align:center;">Login / Signup</h2>
+  <div style="max-width:300px;margin:auto;">
+    <input id="email" placeholder="Enter email (Google/Microsoft)" />
+    <button onclick="sendCode()">Send Code</button>
+
+    <input id="code" placeholder="Enter verification code" />
+    <button onclick="verifyCode()">Verify</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden">
+
+  <div class="app">
+
+    <!-- CONTACTS -->
+    <div class="sidebar">
+      <div style="padding:10px;">
+        <input id="searchEmail" placeholder="Search by email"/>
+        <button onclick="searchUser()">Add</button>
+      </div>
+
+      <div class="contacts" id="contactsList">
+        <!-- Contacts will load here -->
+      </div>
+    </div>
+
+    <!-- CHAT + CALL -->
+    <div class="main">
+
+      <!-- CHAT HEADER -->
+      <div class="chat-header">
+        <span id="chatUser">Select a contact</span>
+        <div>
+          <button onclick="startAudioCall()">📞</button>
+          <button onclick="startVideoCall()">🎥</button>
+        </div>
+      </div>
+
+      <!-- VIDEO AREA -->
+      <div id="videoArea" class="video-container hidden">
+        <video id="localVideo" autoplay muted></video>
+        <video id="remoteVideo" autoplay></video>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="messages" id="messages"></div>
+
+      <!-- INPUT -->
+      <div class="input-area">
+        <input id="messageInput" placeholder="Type a message"/>
+        <button onclick="sendMessage()">Send</button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Scripts -->
+<script>
+let currentUser = null;
+let selectedUser = null;
+
+// AUTH
+function sendCode() {
+  const email = document.getElementById("email").value;
+  console.log("Send verification code to:", email);
+}
+
+function verifyCode() {
+  const code = document.getElementById("code").value;
+  console.log("Verify code:", code);
+
+  // simulate success
+  currentUser = document.getElementById("email").value;
+
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+}
+
+// CONTACTS
+function searchUser() {
+  const email = document.getElementById("searchEmail").value;
+
+  const div = document.createElement("div");
+  div.className = "contact";
+  div.innerText = email;
+  div.onclick = () => openChat(email);
+
+  document.getElementById("contactsList").appendChild(div);
+}
+
+function openChat(user) {
+  selectedUser = user;
+  document.getElementById("chatUser").innerText = user;
+  document.getElementById("messages").innerHTML = "";
+}
+
+// MESSAGING
+function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const msg = input.value;
+
+  if (!msg || !selectedUser) return;
+
+  const div = document.createElement("div");
+  div.innerText = "Me: " + msg;
+
+  document.getElementById("messages").appendChild(div);
+  input.value = "";
+}
+
+// CALLS (WebRTC basic placeholder)
+async function startVideoCall() {
+  document.getElementById("videoArea").classList.remove("hidden");
+
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: true
+  });
+
+  document.getElementById("localVideo").srcObject = stream;
+}
+
+async function startAudioCall() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: true
+  });
+
+  console.log("Audio stream started", stream);
+}
+</script>
+
+</body>
+</html>
